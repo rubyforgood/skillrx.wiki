@@ -1,0 +1,157 @@
+# Overview
+
+The CMES project consists of a multi-application process which delivers continuing medical training information to people in low-resource locations. The SkillRX project will deliver a new, fully tested application which will replace the existing CMES Admin Panel, which is the content management portion of the system. Delivery of the application will include migration of all data from the previous CMES Admin Panel  with no disruption to the functioning of downstream applications.
+
+There are three applications involved in this process.
+
+(We are still in the process of working out requirements for some of the interactions between the applications. What is written here may change.)
+
+## SkillRX (formerly CMES Admin Panel)
+
+Users representing medical training providers log into SkillRX. They create a Topic, mark that Topic as being in a particular language, upload individual Training Materials which are associated with that topic, and tag the topic for search purposes. 
+
+## XML Builder
+[The XML Builder](https://github.com/techieswithoutborders/xml_generation) constructs XML files describing the uploaded topics, resources, and taggings. The app prepares a set of xml files for each language:
+* providers
+* new topics
+* top topics
+* tags
+* tags and titles
+At this point in the process, the SkillRX team thinks it is possible we may deliver the XML from SkillRX directly, but that is not certain.
+
+## CMES Pi
+[The CMES Pi application](https://github.com/techieswithoutborders/cmes_pi_builder), running on a Raspberry Pi or a similar device, downloads that information and presents an interface which allows local health providers to find and view the topics and their related training materials.
+
+# Core Rails App Decisions
+* Most recent version of Rails
+* Use defaults unless there’s a good reason to differ, including asset setup, rails views, Hotwire, etc.
+* Install DartSass (the “CSS” option when creating the app; do not use the Boostrap option, which would install Yarn)
+* We are using bootstrap but installing it separately
+
+# Data Architecture
+See the FigJam for our ERD, including field details where appropriate (to be provided soon).
+
+Changes in architecture internal to the application may be masked by interfaces with existing downstream applications; a core goal is for us to build this app well while minimizing changes to the downstream apps. Ideally we will not require _any_ changes to those apps.
+
+Key changes from existing CMES architecture:
+* naming conventions will follow Rails conventions, so field and table name changes will have to be accounted for when scripting data migration from the existing app.
+* Authors no longer exist
+* Regions are an enumerable; topics can have many regions
+* Languages are a model
+* States are enumerables
+
+## Topic
+Topics are the content heart of the app. Along with their related file uploads, they represent the training materials that are uploaded by providers and delivered to users.
+* Belongs to Language
+* Belongs to Provider
+* Has many taggings (dependent on specifics of tagging solution TBD)
+* Has many Training Resources
+
+_Table diagram, including fieldnames from import:_
+
+![Screenshot 2025-01-26 at 8 40 34 PM](https://github.com/user-attachments/assets/78b22eaa-17cb-4271-8060-7512d770beab)
+
+Topics may be archived (see notes on schema). Archival will take the place of deletion in the UI. Actual deletion will only be available to admins and the UI for admins will clearly distinguish between archival and deletion.
+
+Admins have access to all topics. (this is not settled; admins may end up limited to managing providers, users, and their association)
+
+Other users can do everything except delete (they can archive) topics related to their provider.
+
+Changes from existing application:
+* Topic volume and issue are no longer needed. Users do not need this or have awareness of it.
+* Topic Counter also appears to be defunct (need to confirm).
+* Category ID also appears to be defunct (need to confirm).
+* Authors are defunct
+* Multiple changes to key created field
+
+The two fields storing the creation month and year will be a single date field (Name TBD).  (need to confirm) Created_months in the existing app are mapped in English and Spanish and stored as strings, so we will need to check on the reason for this to make sure they do not meet a need we do not understand.
+
+## Training Resource
+
+The current schema for files has only two non-utility functions: connecting a file to a topic and storing the filename. Both of those can be handled via has_many_attached, though special attention would have to be paid to the file names. However, to allow for future flexibility we are going to build this out as a model owned by a topic and using has_one_attached to store each file.
+
+* Belongs to a Topic
+* Has one attached [term tbd; the uploaded file] (required)
+
+_Table diagram:_
+
+![Screenshot 2025-01-26 at 8 52 32 PM](https://github.com/user-attachments/assets/2293bc94-3b1c-4846-ba04-4bdf0bcfbc65)
+
+In the process, we propose two new features:
+* individual training resources can be archived. (**need to confirm**)
+* An optional filename may be entered which will override the file’s actual name in xml (**if necessary once we have determined those requirements**)
+
+If we are using the existing app’s storage structure, we must validate that filenames are unique within the topic language. They currently look for filenames in one of the two language directories. Implicitly, filenames must be unique in context. This is a scalability issue and, if it cannot be changed, it must be enforced: there can be no filenames that are not unique to the folder(s) in which they may be saved. (**confirm during requirements for system integrations**)
+
+Size limits on files are TBD.
+
+Should support standard content types and prohibit dangerous content types:
+* Standard image types: GIF, PNG, JPG, JPEG, SVG (WEBP and AVIF?)
+* Video: MP4
+* PPT? Others? Specifically no to Word files. (need to confirm)
+
+## Provider
+
+Providers manage their own set of topics. Non-admin users have rights one or more providers. The most frequent use of the app will be users logging in to manage their provider’s topics.
+* Has many Topics
+* Belongs to Region
+* Has many Users
+
+_Table diagram:_
+
+![Screenshot 2025-01-26 at 8 58 32 PM](https://github.com/user-attachments/assets/23ea61f2-88b7-4836-8bf4-0f68b615b2b7)
+
+Only admins can manage providers.
+
+## Language
+
+Topics and their related files are delivered by language. (See the note about the XML Builder app near the top of this document.) In the existing app, languages are a text field on Topic and there are two languages–English and Spanish, though there is hope of supporting more languages in the future. We’re moving this to a table for consistency, for ease of adding new languages, and for extending information about languages.
+* Has many Topics
+
+_Table diagram:_
+
+![Screenshot 2025-01-26 at 9 03 04 PM](https://github.com/user-attachments/assets/6752c7c0-1075-41de-a0e7-707daf544f3f)
+
+If we end up delivering files and XML to shared folders, the language table may store the name of the related folder. The ERD currently reflects that. When admins add a language they will also populate a required field which will be used to determine the folder in which the xml files will be stored.
+
+Only admins can manage languages.
+
+## Tagging
+
+Topics can be tagged. The tags are delivered to the CMES Pi app via XML and are integrated into the search feature on that app and in SkillRX. Topics can have multiple tags. The solution should have the usual tagging trimmings (**to be determined during design phase, which is ongoing**, but examples are: autosuggest existing tags, create new tags on the fly, allow multi-word tags, etc.) plus one custom requirement: cognates.
+
+Tags can be related to other tags as cognates. When a tag is added to or removed from a resource, all of its cognates are added or removed as well.
+
+The application will need an admin tool to allow tag management (add, update, delete) with changes to tags reflected on the relevant tagged content.
+
+Tag models are not spelled out in detail in the schema. We have flexibility in choosing our approach to meeting these requirements.
+
+
+## Users and Sessions
+
+User, session, and authorization needs are fairly straightforward. We will use the new Rails 8 authentication generators.
+Has and belongs to many Providers (optional)
+
+There are only two roles for logged-in users: Administrators and Contributors. Users can be contributors for one or more providers (the optional has-many relationship). Administrator status will be a boolean. If a user is not an admin, they must have at least one provider. An admin does not have to have any providers. (**Verify whether admins have full rights to all provider content or if they are limited to creation/editing of the providers themselves. If there is no good reason to restrict admins, we suggest they have full rights over all content.**)
+
+## Media Storage and Integration
+
+There is a possible disconnect between the standard Rails attachment handling and the requirements of the project, which seem to have resources in particular folders. Basically, we have two sets of requirements:
+Files associated with Training Materials will use Active Storage and whatever hosting solution the client chooses (let’s say A3 for now). Initial development of the app can proceed on this front without solving the other side of the requirements.
+Delivery of those files may involve synchronizing the active storage records with distinct folders within A3 named based on the language of their contents. These requirements are still in flux.
+
+This will be determined by the integration requirements that we still need to work out. Some key questions:
+* Can we alter the flow to eliminate the XML Generation app as a middleman? Generating XML directly from SkillRX is a reasonable approach in the abstract, but we do not know enough about the flow through to the Pi to make that determination.
+* How does the Pi app find the files from the XML information? Based on the XML file descriptions, it looks like the Pi app knows the where to find the folders and learns the file names from the XML. Is that true? Is that a solid requirement? (This also has potential implications for what happens when new languages are added.)
+
+## Data Import
+
+Delivery will include a scripted import of existing application data and media, and an execution plan for migrating to the new application.
+
+Remote devices must be blind to the transition from the former app to SkillRX. The migration must not require the remote devices to resync any content.
+
+We will need access to an up-to-date copy of all data as part of the migration. We will work out details in the execution plan.
+
+We will need access to the existing media file storage in order to migrate the media. Access would also help with some of the questions posed in this document.
+
+Topic ID values should be brought in without change. These are the only ID values referenced in the XML files. Other ID values can change but where possible we should try to maintain them for parity. (**need to confirm**)
