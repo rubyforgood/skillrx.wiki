@@ -4,7 +4,7 @@ The CMES project consists of a multi-application process which delivers continui
 
 There are three applications involved in this process.
 
-(We are still in the process of working out requirements for some of the interactions between the applications. What is written here may change.)
+(We are still in the process of working out requirements for some of the interactions between the applications. The requirements below have notes to indicate any areas of uncertainty.)
 
 ## SkillRX (formerly CMES Admin Panel)
 
