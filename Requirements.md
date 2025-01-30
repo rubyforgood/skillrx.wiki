@@ -29,7 +29,7 @@ At this point in the process, the SkillRX team thinks it is possible we may deli
 * We are using bootstrap but installing it separately
 
 # Data Architecture
-See the FigJam for our ERD, including field details where appropriate (to be provided soon).
+We will provide a link to a full ERD soon, including field details where appropriate. For now, this diagram includes images of Table diagrams with the relevant sections.
 
 Changes in architecture internal to the application may be masked by interfaces with existing downstream applications; a core goal is for us to build this app well while minimizing changes to the downstream apps. Ideally we will not require _any_ changes to those apps.
 
