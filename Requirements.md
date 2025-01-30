@@ -97,7 +97,7 @@ Providers manage their own set of topics. Non-admin users have rights one or mor
 * Belongs to Region
 * Has many Users
 
-Provider.name must be present and unique.
+Name must be present and unique.
 
 _Table diagram:_
 
@@ -110,11 +110,19 @@ Only admins can manage providers.
 Topics and their related files are delivered by language. (See the note about the XML Builder app near the top of this document.) In the existing app, languages are a text field on Topic and there are two languages–English and Spanish, though there is hope of supporting more languages in the future. We’re moving this to a table for consistency, for ease of adding new languages, and for extending information about languages.
 * Has many Topics
 
+Name and File Share Folder must be present and unique.
+
 _Table diagram:_
 
 ![Screenshot 2025-01-26 at 9 03 04 PM](https://github.com/user-attachments/assets/6752c7c0-1075-41de-a0e7-707daf544f3f)
 
-If we end up delivering files and XML to shared folders, the language table may store the name of the related folder. The ERD currently reflects that. When admins add a language they will also populate a required field which will be used to determine the folder in which the xml files will be stored.
+Seeds will set up these records:
+* English (directory name EN)
+* Spanish (directory name SP)
+
+If we end up delivering files and XML to shared folders, the language table may store the name of the related folder. The ERD currently reflects that: when admins add a language they will also populate a required field which will be used to determine the folder in which the xml files will be stored.
+
+See [XML Generation application requirements](https://github.com/techieswithoutborders/xml_generation?tab=readme-ov-file#file-paths) for more information about the current application's storage names/locations.
 
 Only admins can manage languages.
 
@@ -134,7 +142,9 @@ Tag models are not spelled out in detail in the schema. We have flexibility in c
 User, session, and authorization needs are fairly straightforward. We will use the new Rails 8 authentication generators.
 Has and belongs to many Providers (optional)
 
-There are only two roles for logged-in users: Administrators and Contributors. Users can be contributors for one or more providers (the optional has-many relationship). Administrator status will be a boolean. If a user is not an admin, they must have at least one provider. An admin does not have to have any providers. (**Verify whether admins have full rights to all provider content or if they are limited to creation/editing of the providers themselves. If there is no good reason to restrict admins, we suggest they have full rights over all content.**)
+There are only two roles for logged-in users: Administrators and Contributors. Users can be contributors for one or more providers (the optional has and belongs to relationship). Administrator status will be a boolean. If a user is not an admin, they must have at least one provider. 
+
+An admin does not have to be associated with any providers. Admins can see all content. (This may change based on further discussions with the stakeholders.)
 
 ## Media Storage and Integration
 
