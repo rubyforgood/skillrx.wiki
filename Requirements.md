@@ -97,6 +97,8 @@ Providers manage their own set of topics. Non-admin users have rights one or mor
 * Belongs to Region
 * Has many Users
 
+Provider.name must be present and unique.
+
 _Table diagram:_
 
 ![Screenshot 2025-01-26 at 8 58 32 PM](https://github.com/user-attachments/assets/23ea61f2-88b7-4836-8bf4-0f68b615b2b7)
