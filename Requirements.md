@@ -136,6 +136,7 @@ The application will need an admin tool to allow tag management (add, update, de
 
 Tag models are not spelled out in detail in the schema. We have flexibility in choosing our approach to meeting these requirements.
 
+**Unclear Requirement:** The existing application's database allows for tagging of Providers but there appears to be no User Interface. Do Providers also need to be tagged? If so, what is the effect of those tags?
 
 ## Users and Sessions
 
