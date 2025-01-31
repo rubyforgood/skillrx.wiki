@@ -158,6 +158,8 @@ This will be determined by the integration requirements that we still need to wo
 * Can we alter the flow to eliminate the XML Generation app as a middleman? Generating XML directly from SkillRX is something we could easily do, but we do not know enough about the flow through to the Pi to make that determination.
 * How does the Pi app find the files from the XML information? Based on the XML file descriptions, it looks like the Pi app knows the where to find the folders and learns the file names from the XML. Is that true? Is that a solid requirement? (This also has potential implications for what happens in the field when new languages are added.)
 
+If we are storing files together in folders, we will need to require unique names when new files are uploaded.
+
 ## Data Import
 
 Delivery will include a scripted import of existing application data and media, and an execution plan for migrating to the new application.
