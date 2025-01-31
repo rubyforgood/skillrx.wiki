@@ -8,7 +8,9 @@ There are three applications involved in this process.
 
 ## SkillRX (formerly CMES Admin Panel)
 
-Users representing medical training providers log into SkillRX. They create a Topic, mark that Topic as being in a particular language, upload individual Training Materials which are associated with that topic, and tag the topic for search purposes. 
+Users representing medical training providers log into SkillRX. They create a Topic, mark that Topic as being in a particular language, upload individual Training Materials which are associated with that topic, and tag the topic for search purposes.
+
+Training materials are media files which are uploaded to Azure storage and organized in folders by language. 
 
 ## XML Builder
 [The XML Builder](https://github.com/techieswithoutborders/xml_generation) constructs XML files describing the uploaded topics, resources, and taggings. The app prepares a set of xml files for each language:
@@ -17,10 +19,13 @@ Users representing medical training providers log into SkillRX. They create a To
 * top topics
 * tags
 * tags and titles
+
+Training material media files are referenced in the XML by file name only, with no path.
+
 At this point in the process, the SkillRX team thinks it is possible we may deliver the XML from SkillRX directly, but that is not certain.
 
 ## CMES Pi
-[The CMES Pi application](https://github.com/techieswithoutborders/cmes_pi_builder), running on a Raspberry Pi or a similar device, downloads that information and presents an interface which allows local health providers to find and view the topics and their related training materials.
+[The CMES Pi application](https://github.com/techieswithoutborders/cmes_pi_builder), running on a Raspberry Pi or another device, downloads the XML files, parses them, and downloads the training material media files. It then presents an interface which allows local health providers to find and view the topics and their related training materials. Subsequent downloads get only new or updated files. The process is designed to make the best of limited internet access and to allow full access to topics and materials when the internet is unavailable.
 
 # Core Rails App Decisions
 * Most recent version of Rails
