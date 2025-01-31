@@ -41,8 +41,8 @@ Changes in architecture internal to the application may be masked by interfaces 
 Key changes from existing CMES architecture:
 * naming conventions will follow Rails conventions, so field and table name changes will have to be accounted for when scripting data migration from the existing app.
 * Authors no longer exist
-* Regions are an enumerable; topics can have many regions
-* Languages are a model
+* Regions are a model (providers can have many regions)
+* Languages are a model (topics must have a language)
 * States are enumerables
 
 ## Topic
