@@ -150,12 +150,13 @@ An admin does not have to be associated with any providers. Admins can see all c
 ## Media Storage and Integration
 
 There is a possible disconnect between the standard Rails attachment handling and the requirements of the project, which seem to have resources in particular folders. Basically, we have two sets of requirements:
+
 Files associated with Training Materials will use Active Storage and whatever hosting solution the client chooses (let’s say A3 for now). Initial development of the app can proceed on this front without solving the other side of the requirements.
-Delivery of those files may involve synchronizing the active storage records with distinct folders within A3 named based on the language of their contents. These requirements are still in flux.
+Delivery of those files may involve synchronizing the active storage records with distinct folders within A3 named based on the language of their contents. Or it may involve providing a means of presenting the files as if they were stored in single folders named after languages but actually storing them in a more structured manner. These requirements are still in flux.
 
 This will be determined by the integration requirements that we still need to work out. Some key questions:
-* Can we alter the flow to eliminate the XML Generation app as a middleman? Generating XML directly from SkillRX is a reasonable approach in the abstract, but we do not know enough about the flow through to the Pi to make that determination.
-* How does the Pi app find the files from the XML information? Based on the XML file descriptions, it looks like the Pi app knows the where to find the folders and learns the file names from the XML. Is that true? Is that a solid requirement? (This also has potential implications for what happens when new languages are added.)
+* Can we alter the flow to eliminate the XML Generation app as a middleman? Generating XML directly from SkillRX is something we could easily do, but we do not know enough about the flow through to the Pi to make that determination.
+* How does the Pi app find the files from the XML information? Based on the XML file descriptions, it looks like the Pi app knows the where to find the folders and learns the file names from the XML. Is that true? Is that a solid requirement? (This also has potential implications for what happens in the field when new languages are added.)
 
 ## Data Import
 
