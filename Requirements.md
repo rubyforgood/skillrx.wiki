@@ -83,17 +83,17 @@ _Table diagram:_
 ![Screenshot 2025-01-26 at 8 52 32 PM](https://github.com/user-attachments/assets/2293bc94-3b1c-4846-ba04-4bdf0bcfbc65)
 
 In the process, we propose two new features:
-* individual training resources can be archived. (**need to confirm**)
+* individual training resources can be archived. This follows the same requirements as the archival for Topics.
 * An optional filename may be entered which will override the file’s actual name in xml (**if necessary once we have determined those requirements**)
 
 If we are using the existing app’s storage structure, we must validate that filenames are unique within the topic language. They currently look for filenames in one of the two language directories. Implicitly, filenames must be unique in context. This is a scalability issue and, if it cannot be changed, it must be enforced: there can be no filenames that are not unique to the folder(s) in which they may be saved. (**confirm during requirements for system integrations**)
 
-Size limits on files are TBD.
+Size limits on files are TBD, but we should go ahead and set reasonable limits during our initial development. Since this is in support of getting these media files to machines in low-resource areas where internet may be slow, unreliable, and expensive, we should aim for a balance of limiting file sizes and maintaining quality.
 
 Should support standard content types and prohibit dangerous content types:
 * Standard image types: GIF, PNG, JPG, JPEG, SVG (WEBP and AVIF?)
 * Video: MP4
-* PPT? Others? Specifically no to Word files. (need to confirm)
+* Other requirements are not yet established. PowerPoint? Stakeholder has specifically said there will be no Word files, which presumably also means no Excel files.
 
 ## Provider
 
