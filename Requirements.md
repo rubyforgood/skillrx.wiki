@@ -80,15 +80,22 @@ The current schema for files has only two non-utility functions: connecting a fi
 * Belongs to a Topic
 * Has one attached [term tbd; the uploaded file] (required)
 
+Training Resource Documents are stored in a folder in the Azure blob based on their topic's language. See the language requirements for how we compute the folder name. The path comes down to:
+* "[environment-specific route]/[file share folder determined by language]/assets/"
+
 _Table diagram:_
 
 ![Screenshot 2025-01-26 at 8 52 32 PM](https://github.com/user-attachments/assets/2293bc94-3b1c-4846-ba04-4bdf0bcfbc65)
 
-<s>In the process, we propose two new features:
-* individual training resources can be archived. This follows the same requirements as the archival for Topics.
-* An optional filename may be entered which will override the file’s actual name in xml (**if necessary once we have determined those requirements**)</s>
+<s>In the process, we propose two new features:</s>
+<s>* individual training resources can be archived. This follows the same requirements as the archival for Topics.</s>
+<s>* An optional filename may be entered which will override the file’s actual name in xml (**if necessary once we have determined those requirements**)</s>
 
-If we are using the existing app’s storage structure, we must validate that filenames are unique within the topic language. They currently look for filenames in one of the two language directories. Implicitly, filenames must be unique in context. This is a scalability issue and, if it cannot be changed, it must be enforced: there can be no filenames that are not unique to the folder(s) in which they may be saved. (**confirm during requirements for system integrations**)
+After discussing it with stakeholders, we do not need the proposed archival feature at the training resources level.
+
+<s>If we are using the existing app’s storage structure, we must validate that filenames are unique within the topic language. They currently look for filenames in one of the two language directories. Implicitly, filenames must be unique in context. This is a scalability issue and, if it cannot be changed, it must be enforced: there can be no filenames that are not unique to the folder(s) in which they may be saved.</s>
+
+Filenames will have topic.id and an underscore prepended to prevent filename collisions. It is less likely but still possible for an editor to upload two files with the same name to the same topic. We should continue to validate for filename uniqueness using the filename that includes the topic. However, we no longer need the file_name_override field.
 
 Size limits on files are TBD, but we should go ahead and set reasonable limits during our initial development. Since this is in support of getting these media files to machines in low-resource areas where internet may be slow, unreliable, and expensive, we should aim for a balance of limiting file sizes and maintaining quality.
 
@@ -117,17 +124,23 @@ Only admins can manage providers.
 Topics and their related files are delivered by language. (See the note about the XML Builder app near the top of this document.) In the existing app, languages are a text field on Topic and there are two languages–English and Spanish, though there is hope of supporting more languages in the future. We’re moving this to a table for consistency, for ease of adding new languages, and for extending information about languages.
 * Has many Topics
 
-Name and File Share Folder must be present and unique.
+Name <s>and File Share Folder</s> must be present and unique.
 
 _Table diagram:_
 
 ![Screenshot 2025-01-26 at 9 03 04 PM](https://github.com/user-attachments/assets/6752c7c0-1075-41de-a0e7-707daf544f3f)
 
 Seeds will set up these records:
-* English (directory name EN)
-* Spanish (directory name SP)
+* English <s>(directory name EN)</s>
+* Spanish <s>(directory name SP)</s>
 
-If we end up delivering files and XML to shared folders, the language table may store the name of the related folder. The ERD currently reflects that: when admins add a language they will also populate a required field which will be used to determine the folder in which the xml files will be stored.
+<s>If we end up delivering files and XML to shared folders, the language table may store the name of the related folder. The ERD currently reflects that: when admins add a language they will also populate a required field which will be used to determine the folder in which the xml files will be stored.</s>
+
+Media and XML files are stored in the Azure blob in folders based on the topic language. The naming pattern for those folder is as follows:
+* English: CMES-Pi
+* Additional languages: [first two characters of the language]_CMES-Pi
+
+** Requirements for this naming convention are still in flux. Realistically, the app is currently delivering only English and Spanish. We are not likely to deal with a proliferation of added languages, much less with adding a language that happens to begin with the same two characters as another language. This means this naming convention could reasonably hold up. It also means that, for practical purposes, Language could be an enumerable. For that matter, the current app just uses two characters to determine the language. The language table could just have the language name, with a method to return the folder name. Or it could just be an enumerable. **
 
 See [XML Generation application requirements](https://github.com/techieswithoutborders/xml_generation?tab=readme-ov-file#file-paths) for more information about the current application's storage names/locations.
 
