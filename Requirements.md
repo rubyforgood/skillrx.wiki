@@ -124,8 +124,6 @@ Only admins can manage providers.
 Topics and their related files are delivered by language. (See the note about the XML Builder app near the top of this document.) In the existing app, languages are a text field on Topic and there are two languages–English and Spanish, though there is hope of supporting more languages in the future. We’re moving this to a table for consistency, for ease of adding new languages, and for extending information about languages.
 * Has many Topics
 
-Name <s>and File Share Folder</s> must be present and unique.
-
 _Table diagram:_
 
 ![Screenshot 2025-01-26 at 9 03 04 PM](https://github.com/user-attachments/assets/6752c7c0-1075-41de-a0e7-707daf544f3f)
@@ -136,9 +134,7 @@ Seeds will set up these records:
 
 <s>If we end up delivering files and XML to shared folders, the language table may store the name of the related folder. The ERD currently reflects that: when admins add a language they will also populate a required field which will be used to determine the folder in which the xml files will be stored.</s>
 
-Media and XML files are stored in the Azure blob in folders based on the topic language. The naming pattern for those folder is as follows:
-* English: CMES-Pi
-* Additional languages: [first two characters of the language]_CMES-Pi
+The Language model will offer a method called file_storage_prefix which will return an empty string for English or, for any other language, the first two characters of the language, capitalized, followed by an underscore. See the media and xml requirements below for usage.
 
 **Requirements for this naming convention are still in flux. Realistically, the app is currently delivering only English and Spanish. We are not likely to deal with a proliferation of added languages, much less with adding a language that happens to begin with the same two characters as another language. This means this naming convention could reasonably hold up. It also means that, for practical purposes, Language could be an enumerable. For that matter, the current app just uses two characters to determine the language. The language table could just have the language name, with a method to return the folder name. Or it could just be an enumerable.**
 
@@ -186,9 +182,33 @@ When a topic is archived, we will move its related Training Materials documents 
 
 During development, local storage will mirror the structure we will use for staging and production, as spelled out in the Language and Training Resources requirements above.
 
+## XML Files
+
+Our app's ultimate deliverables to the end user consist of XML, text, and media files placed in the Azure storage blog and downloaded by the remote devices. See the [XML Generation application](https://github.com/techieswithoutborders/xml_generation) for details. For now, these requirements are only concerned with the "for CMES-PI" files, both current and legacy, and not the legacy USB app files.
+
+We will generate and deliver one set of files for each language, delivered to the root storage path for the environment plus the paths and filenames specified here:
+* Legacy XML for CMES-Pi: [language.file_storage_prefix]CMES-Pi/assets/XML/[language.file_storage_prefix]Server_XML.xml
+* Provider XML for CMES-Pi: [language.file_storage_prefix]CMES-Pi/assets/XML/[language.file_storage_prefix][provider name].xml for every provider
+* New topics for CMES-Pi: [language.file_storage_prefix]CMES-Pi/assets/XML/[language.file_storage_prefix]New_Uploads.xml
+* Top topics for CMES-Pi: [language.file_storage_prefix]CMES-Pi/assets/XML/[language.file_storage_prefix]Top_Topics.xml
+
+These file names and locations follow the patterns described in the [XML Generation application](https://github.com/techieswithoutborders/xml_generation?tab=readme-ov-file#file-paths-for-production).
+
+**We will finish these requirements with the full structure for each file after we receive sample files from the stakeholders.**
+
+## Tag Files
+
+In addition to the XML and the media files, we will deliver .txt files containing tag information.
+
+We will generate and deliver one set of files for each language, delivered to the root storage path for the environment plus the paths and filenames specified here:
+* Tag file for CMES-Pi: [language.file_storage_folder]CMES-Pi/assets/Tags/[language.file_storage_folder]tags.txt
+* Tags and title file for CMES-Pi: [language.file_storage_folder]CMES-Pi/assets/Tags/[language.file_storage_folder]tagsAndTitle.txt
+
+**We will finish these requirements with the full structure for each file after we receive sample files from the stakeholders.**
+
 ## Data Import
 
-Delivery will include a scripted import of existing application data and media, and an execution plan for migrating to the new application.
+Final delivery of the working application will include a scripted import of existing application data and media, and an execution plan for migrating to the new application.
 
 Remote devices must be blind to the transition from the former app to SkillRX. The migration must not require the remote devices to resync any content.
 
