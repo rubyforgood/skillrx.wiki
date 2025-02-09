@@ -140,7 +140,7 @@ Media and XML files are stored in the Azure blob in folders based on the topic l
 * English: CMES-Pi
 * Additional languages: [first two characters of the language]_CMES-Pi
 
-** Requirements for this naming convention are still in flux. Realistically, the app is currently delivering only English and Spanish. We are not likely to deal with a proliferation of added languages, much less with adding a language that happens to begin with the same two characters as another language. This means this naming convention could reasonably hold up. It also means that, for practical purposes, Language could be an enumerable. For that matter, the current app just uses two characters to determine the language. The language table could just have the language name, with a method to return the folder name. Or it could just be an enumerable. **
+**Requirements for this naming convention are still in flux. Realistically, the app is currently delivering only English and Spanish. We are not likely to deal with a proliferation of added languages, much less with adding a language that happens to begin with the same two characters as another language. This means this naming convention could reasonably hold up. It also means that, for practical purposes, Language could be an enumerable. For that matter, the current app just uses two characters to determine the language. The language table could just have the language name, with a method to return the folder name. Or it could just be an enumerable.**
 
 See [XML Generation application requirements](https://github.com/techieswithoutborders/xml_generation?tab=readme-ov-file#file-paths) for more information about the current application's storage names/locations.
 
