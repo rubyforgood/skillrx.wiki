@@ -22,10 +22,12 @@ Training materials are media files which are uploaded to Azure storage and organ
 
 Training material media files are referenced in the XML by file name only, with no path.
 
-At this point in the process, the SkillRX team thinks it is possible we may deliver the XML from SkillRX directly, but that is not certain.
+The XML files are placed in the same Azure storage blob and organized by language alongside the media files. SkillRX will be taking over the responsibility of building those XML files and placing them in the correct locations.
 
 ## CMES Pi
 [The CMES Pi application](https://github.com/techieswithoutborders/cmes_pi_builder), running on a Raspberry Pi or another device, downloads the XML files, parses them, and downloads the training material media files. It then presents an interface which allows local health providers to find and view the topics and their related training materials. Subsequent downloads get only new or updated files. The process is designed to make the best of limited internet access and to allow full access to topics and materials when the internet is unavailable.
+
+The CMES Pi app is currently in use at locations around the world.
 
 # Core Rails App Decisions
 * Most recent version of Rails
@@ -82,9 +84,9 @@ _Table diagram:_
 
 ![Screenshot 2025-01-26 at 8 52 32 PM](https://github.com/user-attachments/assets/2293bc94-3b1c-4846-ba04-4bdf0bcfbc65)
 
-In the process, we propose two new features:
+<s>In the process, we propose two new features:
 * individual training resources can be archived. This follows the same requirements as the archival for Topics.
-* An optional filename may be entered which will override the file’s actual name in xml (**if necessary once we have determined those requirements**)
+* An optional filename may be entered which will override the file’s actual name in xml (**if necessary once we have determined those requirements**)</s>
 
 If we are using the existing app’s storage structure, we must validate that filenames are unique within the topic language. They currently look for filenames in one of the two language directories. Implicitly, filenames must be unique in context. This is a scalability issue and, if it cannot be changed, it must be enforced: there can be no filenames that are not unique to the folder(s) in which they may be saved. (**confirm during requirements for system integrations**)
 
