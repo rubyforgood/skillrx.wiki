@@ -169,16 +169,22 @@ An admin does not have to be associated with any providers. Admins can see all c
 
 ## Media Storage and Integration
 
-There is a possible disconnect between the standard Rails attachment handling and the requirements of the project, which seem to have resources in particular folders. Basically, we have two sets of requirements:
+<s>There is a possible disconnect between the standard Rails attachment handling and the requirements of the project, which seem to have resources in particular folders. Basically, we have two sets of requirements:</s>
 
-Files associated with Training Materials will use Active Storage and whatever hosting solution the client chooses (let’s say A3 for now). Initial development of the app can proceed on this front without solving the other side of the requirements.
-Delivery of those files may involve synchronizing the active storage records with distinct folders within A3 named based on the language of their contents. Or it may involve providing a means of presenting the files as if they were stored in single folders named after languages but actually storing them in a more structured manner. These requirements are still in flux.
+<s>Files associated with Training Materials will use Active Storage and whatever hosting solution the client chooses (let’s say A3 for now). Initial development of the app can proceed on this front without solving the other side of the requirements.
+Delivery of those files may involve synchronizing the active storage records with distinct folders within A3 named based on the language of their contents. Or it may involve providing a means of presenting the files as if they were stored in single folders named after languages but actually storing them in a more structured manner. These requirements are still in flux.</s>
 
-This will be determined by the integration requirements that we still need to work out. Some key questions:
-* Can we alter the flow to eliminate the XML Generation app as a middleman? Generating XML directly from SkillRX is something we could easily do, but we do not know enough about the flow through to the Pi to make that determination.
-* How does the Pi app find the files from the XML information? Based on the XML file descriptions, it looks like the Pi app knows the where to find the folders and learns the file names from the XML. Is that true? Is that a solid requirement? (This also has potential implications for what happens in the field when new languages are added.)
+<s>This will be determined by the integration requirements that we still need to work out. Some key questions:</s>
+<s>* Can we alter the flow to eliminate the XML Generation app as a middleman? Generating XML directly from SkillRX is something we could easily do, but we do not know enough about the flow through to the Pi to make that determination.</s>
+<s>* How does the Pi app find the files from the XML information? Based on the XML file descriptions, it looks like the Pi app knows the where to find the folders and learns the file names from the XML. Is that true? Is that a solid requirement? (This also has potential implications for what happens in the field when new languages are added.)</s>
 
-If we are storing files together in folders, we will need to require unique names when new files are uploaded.
+<s>If we are storing files together in folders, we will need to require unique names when new files are uploaded.</s> (See Training Resources requirements for final requirements on this.)
+
+Because there are devices in the field which depend on the current storage location and structure, we are going to work with the existing storage setup. SkillRX will manage media uploads in directories within the Azure storage blob. The stakeholders will provide credentials to an existing non-production environment during the development phase and we will have access to production when we are ready to launch.
+
+When a topic is archived, we will move its related Training Materials documents to an archival folder. **Stakeholders will provide details on that storage structure.**
+
+During development, local storage will mirror the structure we will use for staging and production, as spelled out in the Language and Training Resources requirements above.
 
 ## Data Import
 
@@ -191,3 +197,7 @@ We will need access to an up-to-date copy of all data as part of the migration. 
 We will need access to the existing media file storage in order to migrate the media. Access would also help with some of the questions posed in this document.
 
 Topic ID values should be brought in without change. These are the only ID values referenced in the XML files. Other ID values can change but where possible we should try to maintain them for parity. (**need to confirm**)
+
+We have a set of export files available for use when developing the import scripts. Although these contain obfuscated data, we will not be adding them to the repository. Ask Danny or Sean for the files if you need them.
+
+The import requirements are straightforward except for the Training Materials documents. We will provide final requirements on that portion soon but we can proceed with scripting the rest of the import.
