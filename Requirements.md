@@ -81,7 +81,7 @@ The current schema for files has only two non-utility functions: connecting a fi
 * Has one attached [term tbd; the uploaded file] (required)
 
 Training Resource Documents are stored in a folder in the Azure blob based on their topic's language. See the language requirements for how we compute the folder name. The path comes down to:
-* "[environment-specific route]/[file share folder determined by language]/assets/"
+* "[environment-specific route]/[file share folder determined by language]/assets/[topic_id]_[filename_with_extension]"
 
 _Table diagram:_
 
