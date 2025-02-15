@@ -75,25 +75,12 @@ The two fields storing the creation month and year will be a single date field (
 
 ## Training Resource
 
-The current schema for files has only two non-utility functions: connecting a file to a topic and storing the filename. Both of those can be handled via has_many_attached, though special attention would have to be paid to the file names. However, to allow for future flexibility we are going to build this out as a model owned by a topic and using has_one_attached to store each file.
+Our requirements previously had training resources as their own model with one attached file each. After further discussions with stakeholders, we are simplifying this.
 
-* Belongs to a Topic
-* Has one attached [term tbd; the uploaded file] (required)
+Training resources are simply a has_many_attached on Topics.
 
-Training Resource Documents are stored in a folder in the Azure blob based on their topic's language. See the language requirements for how we compute the folder name. The path comes down to:
+These documents are stored in a folder in the Azure blob based on their topic's language. See the language requirements for how we compute the folder name. The path comes down to:
 * "[environment-specific route]/[file share folder determined by language]/assets/[topic_id]_[filename_with_extension]"
-
-_Table diagram:_
-
-![Screenshot 2025-01-26 at 8 52 32 PM](https://github.com/user-attachments/assets/2293bc94-3b1c-4846-ba04-4bdf0bcfbc65)
-
-<s>In the process, we propose two new features:</s>
-<s>* individual training resources can be archived. This follows the same requirements as the archival for Topics.</s>
-<s>* An optional filename may be entered which will override the file’s actual name in xml (**if necessary once we have determined those requirements**)</s>
-
-After discussing it with stakeholders, we do not need the proposed archival feature at the training resources level.
-
-<s>If we are using the existing app’s storage structure, we must validate that filenames are unique within the topic language. They currently look for filenames in one of the two language directories. Implicitly, filenames must be unique in context. This is a scalability issue and, if it cannot be changed, it must be enforced: there can be no filenames that are not unique to the folder(s) in which they may be saved.</s>
 
 Filenames will have topic.id and an underscore prepended to prevent filename collisions. It is less likely but still possible for an editor to upload two files with the same name to the same topic. We should continue to validate for filename uniqueness using the filename that includes the topic. However, we no longer need the file_name_override field.
 
@@ -103,6 +90,17 @@ Should support standard content types and prohibit dangerous content types:
 * Standard image types: GIF, PNG, JPG, JPEG, SVG (WEBP and AVIF?)
 * Video: MP4
 * Other requirements are not yet established. PowerPoint? Stakeholder has specifically said there will be no Word files, which presumably also means no Excel files.
+
+<s>The current schema for files has only two non-utility functions: connecting a file to a topic and storing the filename. Both of those can be handled via has_many_attached, though special attention would have to be paid to the file names. However, to allow for future flexibility we are going to build this out as a model owned by a topic and using has_one_attached to store each file.</s>
+
+<s>* Belongs to a Topic</s>
+<s>* Has one attached [term tbd; the uploaded file] (required)</s>
+
+<s>In the process, we propose two new features:</s>
+<s>* individual training resources can be archived. This follows the same requirements as the archival for Topics.</s>
+<s>* An optional filename may be entered which will override the file’s actual name in xml (**if necessary once we have determined those requirements**)</s>
+
+<s>If we are using the existing app’s storage structure, we must validate that filenames are unique within the topic language. They currently look for filenames in one of the two language directories. Implicitly, filenames must be unique in context. This is a scalability issue and, if it cannot be changed, it must be enforced: there can be no filenames that are not unique to the folder(s) in which they may be saved.</s>
 
 ## Provider
 
