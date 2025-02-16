@@ -199,8 +199,8 @@ These file names and locations follow the patterns described in the [XML Generat
 In addition to the XML and the media files, we will deliver .txt files containing tag information.
 
 We will generate and deliver one set of files for each language, delivered to the root storage path for the environment plus the paths and filenames specified here:
-* Tag file for CMES-Pi: [language.file_storage_folder]CMES-Pi/assets/Tags/[language.file_storage_folder]tags.txt
-* Tags and title file for CMES-Pi: [language.file_storage_folder]CMES-Pi/assets/Tags/[language.file_storage_folder]tagsAndTitle.txt
+* Tag file for CMES-Pi: [language.file_storage_prefix]CMES-Pi/assets/Tags/[language.file_storage_prefix]tags.txt
+* Tags and title file for CMES-Pi: [language.file_storage_prefix]CMES-Pi/assets/Tags/[language.file_storage_prefix]tagsAndTitle.txt
 
 **We will finish these requirements with the full structure for each file after we receive sample files from the stakeholders.**
 
