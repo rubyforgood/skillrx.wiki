@@ -16,7 +16,7 @@ Training materials are media files which are uploaded to Azure storage and organ
 [The XML Builder](https://github.com/techieswithoutborders/xml_generation) constructs XML files describing the uploaded topics, resources, and taggings. The app prepares a set of xml files for each language:
 * providers
 * new topics
-* top topics
+<s>* top topics</s>
 * tags
 * tags and titles
 
@@ -132,9 +132,9 @@ Seeds will set up these records:
 
 <s>If we end up delivering files and XML to shared folders, the language table may store the name of the related folder. The ERD currently reflects that: when admins add a language they will also populate a required field which will be used to determine the folder in which the xml files will be stored.</s>
 
-The Language model will offer a method called file_storage_prefix which will return an empty string for English or, for any other language, the first two characters of the language, capitalized, followed by an underscore. See the media and xml requirements below for usage.
+The Language model will offer a method called file_storage_prefix which will return an empty string for English or, for any other language, the first two characters of that language, capitalized, followed by an underscore. See the media and xml requirements below for usage.
 
-**Requirements for this naming convention are still in flux. Realistically, the app is currently delivering only English and Spanish. We are not likely to deal with a proliferation of added languages, much less with adding a language that happens to begin with the same two characters as another language. This means this naming convention could reasonably hold up. It also means that, for practical purposes, Language could be an enumerable. For that matter, the current app just uses two characters to determine the language. The language table could just have the language name, with a method to return the folder name. Or it could just be an enumerable.**
+NOTE ABOUT SUSTAINABILITY: Realistically, we are not likely to deal with a proliferation of added languages, much less with adding a language that happens to begin with the same two characters as another language. This naming convention is enough for now.
 
 See [XML Generation application requirements](https://github.com/techieswithoutborders/xml_generation?tab=readme-ov-file#file-paths) for more information about the current application's storage names/locations.
 
@@ -150,7 +150,7 @@ The application will need an admin tool to allow tag management (add, update, de
 
 Tag models are not spelled out in detail in the schema. We have flexibility in choosing our approach to meeting these requirements.
 
-**Unclear Requirement:** The existing application's database allows for tagging of Providers but there appears to be no User Interface. Do Providers also need to be tagged? If so, what is the effect of those tags?
+**UNCLEAR REQUIREMENT:** The existing application's database allows for tagging of Providers but there appears to be no User Interface. Do Providers also need to be tagged? If so, what is the effect of those tags?
 
 ## Users and Sessions
 
@@ -159,9 +159,15 @@ Has and belongs to many Providers (optional)
 
 There are only two roles for logged-in users: Administrators and Contributors. Users can be contributors for one or more providers (the optional has and belongs to relationship). Administrator status will be a boolean. If a user is not an admin, they must have at least one provider. 
 
-An admin does not have to be associated with any providers. Admins can see all content. (This may change based on further discussions with the stakeholders.)
+An admin does not have to be associated with any providers. Admins can see all content. (This may change based on further discussions with the stakeholders, but we are sticking with this course for now.)
 
 ## Media Storage and Integration
+
+Because there are devices in the field which depend on the current storage location and structure, we are going to work with the existing storage setup. SkillRX will manage media uploads in directories within the Azure storage blob. The stakeholders will provide credentials to an existing non-production environment during the development phase and we will have access to production when we are ready to launch.
+
+When a topic is archived, we will move its related Training Materials documents to an archival folder. **Stakeholders will provide details on that storage structure.**
+
+During development, local storage will mirror the structure we will use for staging and production, as spelled out in the Language and Training Resources requirements above.
 
 <s>There is a possible disconnect between the standard Rails attachment handling and the requirements of the project, which seem to have resources in particular folders. Basically, we have two sets of requirements:</s>
 
@@ -174,12 +180,6 @@ Delivery of those files may involve synchronizing the active storage records wit
 
 <s>If we are storing files together in folders, we will need to require unique names when new files are uploaded.</s> (See Training Resources requirements for final requirements on this.)
 
-Because there are devices in the field which depend on the current storage location and structure, we are going to work with the existing storage setup. SkillRX will manage media uploads in directories within the Azure storage blob. The stakeholders will provide credentials to an existing non-production environment during the development phase and we will have access to production when we are ready to launch.
-
-When a topic is archived, we will move its related Training Materials documents to an archival folder. **Stakeholders will provide details on that storage structure.**
-
-During development, local storage will mirror the structure we will use for staging and production, as spelled out in the Language and Training Resources requirements above.
-
 ## XML Files
 
 Our app's ultimate deliverables to the end user consist of XML, text, and media files placed in the Azure storage blog and downloaded by the remote devices. See the [XML Generation application](https://github.com/techieswithoutborders/xml_generation) for details. For now, these requirements are only concerned with the "for CMES-PI" files, both current and legacy, and not the legacy USB app files.
@@ -188,7 +188,7 @@ We will generate and deliver one set of files for each language, delivered to th
 * Legacy XML for CMES-Pi: [language.file_storage_prefix]CMES-Pi/assets/XML/[language.file_storage_prefix]Server_XML.xml
 * Provider XML for CMES-Pi: [language.file_storage_prefix]CMES-Pi/assets/XML/[language.file_storage_prefix][provider name].xml for every provider
 * New topics for CMES-Pi: [language.file_storage_prefix]CMES-Pi/assets/XML/[language.file_storage_prefix]New_Uploads.xml
-* Top topics for CMES-Pi: [language.file_storage_prefix]CMES-Pi/assets/XML/[language.file_storage_prefix]Top_Topics.xml
+* We will *not* generate Top topics for CMES-Pi: [language.file_storage_prefix]CMES-Pi/assets/XML/[language.file_storage_prefix]Top_Topics.xml as these depend on collecting stats from remote devices.
 
 These file names and locations follow the patterns described in the [XML Generation application](https://github.com/techieswithoutborders/xml_generation?tab=readme-ov-file#file-paths-for-production).
 
