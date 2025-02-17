@@ -214,8 +214,14 @@ We will need access to an up-to-date copy of all data as part of the migration. 
 
 We will need access to the existing media file storage in order to migrate the media. Access would also help with some of the questions posed in this document.
 
+### Model Data
+
 Topic ID values should be brought in without change. These are the only ID values referenced in the XML files. Other ID values can change but where possible we should try to maintain them for parity. (**need to confirm**)
 
 We have a set of export files available for use when developing the import scripts. Although these contain obfuscated data, we will not be adding them to the repository. Ask Danny or Sean for the files if you need them.
 
-The import requirements are straightforward except for the Training Materials documents. We will provide final requirements on that portion soon but we can proceed with scripting the rest of the import.
+### Training Resource Documents
+
+Importing the media files associated with topics will be tricky. The existing files in the Azure blob must appear not to have been changed. At the end of the import:
+* The Azure blob's media files should appear to be unchanged: they should be in the same place and have the same associated datetimes.
+* Those same files should be manageable when editing their topic.
