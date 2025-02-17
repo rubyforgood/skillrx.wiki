@@ -124,7 +124,7 @@ Topics and their related files are delivered by language. (See the note about th
 
 _Table diagram:_
 
-![Screenshot 2025-01-26 at 9 03 04 PM](https://github.com/user-attachments/assets/6752c7c0-1075-41de-a0e7-707daf544f3f)
+<img width="368" alt="image" src="https://github.com/user-attachments/assets/4e2b2990-65bd-428a-87b5-6923c9fd15db" />
 
 Seeds will set up these records:
 * English <s>(directory name EN)</s>
