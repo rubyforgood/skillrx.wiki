@@ -22,7 +22,7 @@ Training materials are media files which are uploaded to Azure storage and organ
 
 Training material media files are referenced in the XML by file name only, with no path.
 
-The XML files are placed in the same Azure storage blob and organized by language alongside the media files. SkillRX will be taking over the responsibility of building those XML files and placing them in the correct locations.
+The XML files are placed in the same Azure file storage and organized by language alongside the media files. SkillRX will be taking over the responsibility of building those XML files and placing them in the correct locations.
 
 ## CMES Pi
 [The CMES Pi application](https://github.com/techieswithoutborders/cmes_pi_builder), running on a Raspberry Pi or another device, downloads the XML files, parses them, and downloads the training material media files. It then presents an interface which allows local health providers to find and view the topics and their related training materials. Subsequent downloads get only new or updated files. The process is designed to make the best of limited internet access and to allow full access to topics and materials when the internet is unavailable.
@@ -79,7 +79,7 @@ Our requirements previously had training resources as their own model with one a
 
 Training resources are simply a has_many_attached on Topics.
 
-These documents are stored in a folder in the Azure blob based on their topic's language. See the language requirements for how we compute the folder name. The path comes down to:
+These documents are stored in a folder in the Azure file storage based on their topic's language. See the language requirements for how we compute the folder name. The path comes down to:
 * "[environment-specific route]/[file share folder determined by language]/assets/[topic_id]_[filename_with_extension]"
 
 Filenames will have topic.id and an underscore prepended to prevent filename collisions. It is less likely but still possible for an editor to upload two files with the same name to the same topic. We should continue to validate for filename uniqueness using the filename that includes the topic. However, we no longer need the file_name_override field.
@@ -163,7 +163,9 @@ An admin does not have to be associated with any providers. Admins can see all c
 
 ## Media Storage and Integration
 
-Because there are devices in the field which depend on the current storage location and structure, we are going to work with the existing storage setup. SkillRX will manage media uploads in directories within the Azure storage blob. The stakeholders will provide credentials to an existing non-production environment during the development phase and we will have access to production when we are ready to launch.
+Because there are devices in the field which depend on the current storage location and structure, we are going to work with the existing storage setup. SkillRX will manage media uploads in directories within the Azure file storage. The stakeholders will provide credentials to an existing non-production environment during the development phase and we will have access to production when we are ready to launch.
+
+Note that this is Azure file storage and not an Azure storage blob.
 
 When a topic is archived, we will move its related Training Materials documents to an archival folder. **Stakeholders will provide details on that storage structure.**
 
@@ -222,6 +224,6 @@ We have a set of export files available for use when developing the import scrip
 
 ### Training Resource Documents
 
-Importing the media files associated with topics will be tricky. The existing files in the Azure blob must appear not to have been changed. At the end of the import:
-* The Azure blob's media files should appear to be unchanged: they should be in the same place and have the same associated datetimes.
+Importing the media files associated with topics will be tricky. The existing files in Azure file storage must appear not to have been changed. At the end of the import:
+* Azure file storage's media files should appear to be unchanged: they should be in the same place and have the same associated datetimes.
 * Those same files should be manageable when editing their topic.
