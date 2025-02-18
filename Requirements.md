@@ -4,8 +4,6 @@ The CMES project consists of a multi-application process which delivers continui
 
 There are three applications involved in this process.
 
-(We are still in the process of working out requirements for some of the interactions between the applications. The requirements below have notes to indicate any areas of uncertainty.)
-
 ## SkillRX (formerly CMES Admin Panel)
 
 Users representing medical training providers log into SkillRX. They create a Topic, mark that Topic as being in a particular language, upload individual Training Materials which are associated with that topic, and tag the topic for search purposes.
