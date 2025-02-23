@@ -101,7 +101,7 @@ Only admins can manage providers.
 
 ## Language
 
-Topics and their related files are delivered by language. (See the note about the XML Builder app near the top of this document.) In the existing app, languages are a text field on Topic and there are two languages–English and Spanish, though there is hope of supporting more languages in the future. We’re moving this to a table for consistency, for ease of adding new languages, and for extending information about languages.
+In the existing app, languages are a text field on Topic and there are two languages–English and Spanish, though there is hope of supporting more languages in the future. We’re moving this to a table for consistency, for ease of adding new languages, and for extending information about languages.
 * Has many Topics
 
 _Table diagram:_
@@ -109,12 +109,10 @@ _Table diagram:_
 <img width="368" alt="image" src="https://github.com/user-attachments/assets/4e2b2990-65bd-428a-87b5-6923c9fd15db" />
 
 Seeds will set up these records:
-* English <s>(directory name EN)</s>
-* Spanish <s>(directory name SP)</s>
+* English</s>
+* Spanish</s>
 
-<s>If we end up delivering files and XML to shared folders, the language table may store the name of the related folder. The ERD currently reflects that: when admins add a language they will also populate a required field which will be used to determine the folder in which the xml files will be stored.</s>
-
-The Language model will offer a method called file_storage_prefix which will return an empty string for English or, for any other language, the first two characters of that language, capitalized, followed by an underscore. See the media and xml requirements below for usage.
+The Language model offers a method called file_storage_prefix which will return an empty string for English or, for any other language, the first two characters of that language, capitalized, followed by an underscore. See the Azure delivery requirements for usage.
 
 NOTE ABOUT SUSTAINABILITY: Realistically, we are not likely to deal with a proliferation of added languages, much less with adding a language that happens to begin with the same two characters as another language. This naming convention is enough for now.
 
@@ -126,7 +124,9 @@ Only admins can manage languages.
 
 Topics can be tagged. The tags are delivered to the CMES Pi app via XML and are integrated into the search feature on that app and in SkillRX. Topics can have multiple tags. The solution should have the usual tagging trimmings (**to be determined during design phase, which is ongoing**, but examples are: autosuggest existing tags, create new tags on the fly, allow multi-word tags, etc.) plus one custom requirement: cognates.
 
-Tags can be related to other tags as cognates. When a tag is added to or removed from a resource, all of its cognates are added or removed as well.
+Tags are scoped by the Topic language. When tagging a topic, users will see only tags scoped to the selected language. Tags added when tagging a topic will be scoped to the topic's language. **This implies a strong argument for locking the UI to a particular language when creating a topic and for not allowing that topic's language to be changed.**
+
+Tags can be related to other tags as cognates. When a tag is added to or removed from a resource, all of its cognates are added or removed as well. **We presume tag cognates should also observe the language scope.**
 
 The application will need an admin tool to allow tag management (add, update, delete) with changes to tags reflected on the relevant tagged content.
 
@@ -149,26 +149,22 @@ The issue of how this app would manage files within the existing Azure storage h
 
 ## Azure Synchronization
 
-**THESE REQUIREMENTS ARE NOT COMPLETE**
+**THESE REQUIREMENTS ARE IN A VERY EARLY DRAFT**
 
-The ultimate deliverables for our application will be a set of xml, txt, csv, and media files delivered to Azure file storage.
+The ultimate deliverables for our application will be a set of xml, txt, csv, and media files delivered to Azure file storage. (Note that this is Azure file storage and not an Azure storage blob.) SkillRX will store and manage its media files in its own file storage. A process within SkillRX will manage synchronization with Azure.
 
-Note that this is Azure file storage and not an Azure storage blob.
+The Azure storage includes folders for delivery to:
+* Raspberry devices (CMES-PI)
+* Mini computers
+* USB
 
-When a topic is archived, we will move its related Training Materials documents to an archival folder. **Stakeholders will provide details on that storage structure.**
+As of this writing, we are not delivering files for USB. **That could change.**
 
-During development, local storage will mirror the structure we will use for staging and production, as spelled out in the Language and Training Resources requirements above.
-
-These documents are stored in a folder in the Azure file storage based on their topic's language. See the language requirements for how we compute the folder name. The path comes down to:
+[move storage details here, abstracted for minimal repetition]
+Documents are stored in a folder in the Azure file storage based on their topic's language. The path comes down to:
 * "[environment-specific route]/[file share folder determined by language]/assets/[topic_id]_[filename_with_extension]"
 
-Filenames will have topic.id and an underscore prepended to prevent filename collisions. It is less likely but still possible for an editor to upload two files with the same name to the same topic. 
-
-<s>Because there are devices in the field which depend on the current storage location and structure, we are going to work with the existing storage setup. SkillRX will manage media uploads in directories within the Azure file storage. The stakeholders will provide credentials to an existing non-production environment during the development phase and we will have access to production when we are ready to launch.</s>
-
-## XML Files
-
-Our app's ultimate deliverables to the end user consist of XML, text, and media files placed in the Azure storage blog and downloaded by the remote devices. See the [XML Generation application](https://github.com/techieswithoutborders/xml_generation) for details. For now, these requirements are only concerned with the "for CMES-PI" files, both current and legacy, and not the legacy USB app files.
+For now, these requirements are only concerned with the "for CMES-PI" files, both current and legacy, and not the legacy USB app files.
 
 We will generate and deliver one set of files for each language, delivered to the root storage path for the environment plus the paths and filenames specified here:
 * Legacy XML for CMES-Pi: [language.file_storage_prefix]CMES-Pi/assets/XML/[language.file_storage_prefix]Server_XML.xml
@@ -178,9 +174,18 @@ We will generate and deliver one set of files for each language, delivered to th
 
 These file names and locations follow the patterns described in the [XML Generation application](https://github.com/techieswithoutborders/xml_generation?tab=readme-ov-file#file-paths-for-production).
 
+Filenames will have topic.id and an underscore prepended to prevent filename collisions. It is less likely but still possible for an editor to upload two files with the same name to the same topic. 
+
+When a topic is archived, we will move its related Training Materials documents to an archival folder. **Stakeholders will provide details on that storage structure.**
+### Media Files
+
+### XML Files
+
+See the [XML Generation application](https://github.com/techieswithoutborders/xml_generation) for details. 
+
 **We will finish these requirements with the full structure for each file after we receive sample files from the stakeholders.**
 
-## Tag Files
+### Tag Files
 
 In addition to the XML and the media files, we will deliver .txt files containing tag information.
 
@@ -188,26 +193,43 @@ We will generate and deliver one set of files for each language, delivered to th
 * Tag file for CMES-Pi: [language.file_storage_prefix]CMES-Pi/assets/Tags/[language.file_storage_prefix]tags.txt
 * Tags and title file for CMES-Pi: [language.file_storage_prefix]CMES-Pi/assets/Tags/[language.file_storage_prefix]tagsAndTitle.txt
 
-**We will finish these requirements with the full structure for each file after we receive sample files from the stakeholders.**
+### CSV Files
+
+The mini computers rely on a set of .csv files which they import to their local database.
+[full requirements for those files]
 
 ## Data Import
 
 Final delivery of the working application will include a scripted import of existing application data and media, and an execution plan for migrating to the new application.
 
-Remote devices must be blind to the transition from the former app to SkillRX. The migration must not require the remote devices to resync any content.
-
-We will need access to an up-to-date copy of all data as part of the migration. We will work out details in the execution plan.
-
-We will need access to the existing media file storage in order to migrate the media. Access would also help with some of the questions posed in this document.
+Remote devices must be blind to the transition from the former app to SkillRX. The migration must not require the remote devices to resync any content. The keys to this are the topic months and years and the creation dates for uploaded files.
 
 ### Model Data
 
-Topic ID values should be brought in without change. These are the only ID values referenced in the XML files. Other ID values can change but where possible we should try to maintain them for parity. (**need to confirm**)
+Topic ID values are used in the file naming conventions for stored media files. All existing files have names that include their topic's ID in the current system. Because of this, imported topics must maintain their IDs from the old application. **IMPORTANT**
 
-We have a set of export files available for use when developing the import scripts. Although these contain obfuscated data, we will not be adding them to the repository. Ask Danny or Sean for the files if you need them.
+The application currently has a draft import process and the related data files. Developers who wish to work with realistic data should:
+* Open a Rails console
+* DataImport.import_all
+
+The current process does not maintain Topic ID values.
+
+### Training Resource Media Files
+
+The media import process will:
+* For each record in cmes_files.csv
+* Find the related topic
+* Read the media file from Azure
+* Attach that file to the topic
+* Make whatever alterations are needed to our records to ensure that our Azure sync does not resync these files **TBD**
+
+This process will not change the files stored in Azure in any way.
+
+### Pre-Launch Execution Plan
+
+We will need access to an up-to-date copy of all data as part of the migration. We will work out details in the execution plan.
+
+### Model Data
 
 ### Training Resource Documents
 
-Importing the media files associated with topics will be tricky. The existing files in Azure file storage must appear not to have been changed. At the end of the import:
-* Azure file storage's media files should appear to be unchanged: they should be in the same place and have the same associated datetimes.
-* Those same files should be manageable when editing their topic.
