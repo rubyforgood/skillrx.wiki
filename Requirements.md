@@ -50,7 +50,7 @@ Topics are the content heart of the app. Along with their related file uploads, 
 * Belongs to Language
 * Belongs to Provider
 * Has many taggings (dependent on specifics of tagging solution TBD)
-* Has many Training Resources
+* Has many attached training_resources
 
 _Table diagram, including fieldnames from import:_
 
@@ -60,16 +60,14 @@ Topics may be archived (see notes on schema). Archival will take the place of de
 
 Admins have access to all topics. (this is not settled; admins may end up limited to managing providers, users, and their association)
 
-Other users can do everything except delete (they can archive) topics related to their provider.
+Non-admin users can do everything except delete (they can archive) topics related to their provider(s).
 
 Changes from existing application:
 * Topic volume and issue are no longer needed. Users do not need this or have awareness of it.
-* Topic Counter also appears to be defunct (need to confirm).
-* Category ID also appears to be defunct (need to confirm).
-* Authors are defunct
-* Multiple changes to key created field
-
-The two fields storing the creation month and year will be a single date field (Name TBD).  (need to confirm) Created_months in the existing app are mapped in English and Spanish and stored as strings, so we will need to check on the reason for this to make sure they do not meet a need we do not understand.
+* Topic Counter is defunct.
+* Category ID is defunct.
+* Authors are defunct.
+* Multiple changes to key created field: The two fields storing the creation month and year will be a single date field (Name TBD).  (**need to confirm**) Created_months in the existing app are mapped in English and Spanish and stored as strings, so we will need to check on the reason for this to make sure they do not meet a need we do not understand.
 
 ## Training Resource
 
@@ -77,10 +75,7 @@ Our requirements previously had training resources as their own model with one a
 
 Training resources are simply a has_many_attached on Topics.
 
-These documents are stored in a folder in the Azure file storage based on their topic's language. See the language requirements for how we compute the folder name. The path comes down to:
-* "[environment-specific route]/[file share folder determined by language]/assets/[topic_id]_[filename_with_extension]"
-
-Filenames will have topic.id and an underscore prepended to prevent filename collisions. It is less likely but still possible for an editor to upload two files with the same name to the same topic. We should continue to validate for filename uniqueness using the filename that includes the topic. However, we no longer need the file_name_override field.
+The requirements within our app are simple and hold to standard Rails practices: we will use the default has_many_attached with validations.
 
 Size limits on files are TBD, but we should go ahead and set reasonable limits during our initial development. Since this is in support of getting these media files to machines in low-resource areas where internet may be slow, unreliable, and expensive, we should aim for a balance of limiting file sizes and maintaining quality.
 
@@ -88,17 +83,6 @@ Should support standard content types and prohibit dangerous content types:
 * Standard image types: GIF, PNG, JPG, JPEG, SVG (WEBP and AVIF?)
 * Video: MP4
 * Other requirements are not yet established. PowerPoint? Stakeholder has specifically said there will be no Word files, which presumably also means no Excel files.
-
-<s>The current schema for files has only two non-utility functions: connecting a file to a topic and storing the filename. Both of those can be handled via has_many_attached, though special attention would have to be paid to the file names. However, to allow for future flexibility we are going to build this out as a model owned by a topic and using has_one_attached to store each file.</s>
-
-<s>* Belongs to a Topic</s>
-<s>* Has one attached [term tbd; the uploaded file] (required)</s>
-
-<s>In the process, we propose two new features:</s>
-<s>* individual training resources can be archived. This follows the same requirements as the archival for Topics.</s>
-<s>* An optional filename may be entered which will override the file’s actual name in xml (**if necessary once we have determined those requirements**)</s>
-
-<s>If we are using the existing app’s storage structure, we must validate that filenames are unique within the topic language. They currently look for filenames in one of the two language directories. Implicitly, filenames must be unique in context. This is a scalability issue and, if it cannot be changed, it must be enforced: there can be no filenames that are not unique to the folder(s) in which they may be saved.</s>
 
 ## Provider
 
@@ -159,9 +143,15 @@ There are only two roles for logged-in users: Administrators and Contributors. U
 
 An admin does not have to be associated with any providers. Admins can see all content. (This may change based on further discussions with the stakeholders, but we are sticking with this course for now.)
 
-## Media Storage and Integration
+## Media Storage
 
-Because there are devices in the field which depend on the current storage location and structure, we are going to work with the existing storage setup. SkillRX will manage media uploads in directories within the Azure file storage. The stakeholders will provide credentials to an existing non-production environment during the development phase and we will have access to production when we are ready to launch.
+The issue of how this app would manage files within the existing Azure storage has been a key challenge. This is now resolved. Within SkillRX, we are managing and storing media files in the standard Rails way and in a storage repository unique to this application. These files, along with XML, txt, and csv files, will also be delivered to Azure storage via a separate process we will define in this requirements document. This gives SkillRX a distinct set of boundaries and allows us to treat the Azure delivery process as an interface.
+
+## Azure Synchronization
+
+**THESE REQUIREMENTS ARE NOT COMPLETE**
+
+The ultimate deliverables for our application will be a set of xml, txt, csv, and media files delivered to Azure file storage.
 
 Note that this is Azure file storage and not an Azure storage blob.
 
@@ -169,16 +159,12 @@ When a topic is archived, we will move its related Training Materials documents 
 
 During development, local storage will mirror the structure we will use for staging and production, as spelled out in the Language and Training Resources requirements above.
 
-<s>There is a possible disconnect between the standard Rails attachment handling and the requirements of the project, which seem to have resources in particular folders. Basically, we have two sets of requirements:</s>
+These documents are stored in a folder in the Azure file storage based on their topic's language. See the language requirements for how we compute the folder name. The path comes down to:
+* "[environment-specific route]/[file share folder determined by language]/assets/[topic_id]_[filename_with_extension]"
 
-<s>Files associated with Training Materials will use Active Storage and whatever hosting solution the client chooses (let’s say A3 for now). Initial development of the app can proceed on this front without solving the other side of the requirements.
-Delivery of those files may involve synchronizing the active storage records with distinct folders within A3 named based on the language of their contents. Or it may involve providing a means of presenting the files as if they were stored in single folders named after languages but actually storing them in a more structured manner. These requirements are still in flux.</s>
+Filenames will have topic.id and an underscore prepended to prevent filename collisions. It is less likely but still possible for an editor to upload two files with the same name to the same topic. 
 
-<s>This will be determined by the integration requirements that we still need to work out. Some key questions:</s>
-<s>* Can we alter the flow to eliminate the XML Generation app as a middleman? Generating XML directly from SkillRX is something we could easily do, but we do not know enough about the flow through to the Pi to make that determination.</s>
-<s>* How does the Pi app find the files from the XML information? Based on the XML file descriptions, it looks like the Pi app knows the where to find the folders and learns the file names from the XML. Is that true? Is that a solid requirement? (This also has potential implications for what happens in the field when new languages are added.)</s>
-
-<s>If we are storing files together in folders, we will need to require unique names when new files are uploaded.</s> (See Training Resources requirements for final requirements on this.)
+<s>Because there are devices in the field which depend on the current storage location and structure, we are going to work with the existing storage setup. SkillRX will manage media uploads in directories within the Azure file storage. The stakeholders will provide credentials to an existing non-production environment during the development phase and we will have access to production when we are ready to launch.</s>
 
 ## XML Files
 
